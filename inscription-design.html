@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inscription Formation — Design Graphique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:    #0D0D0D;
+  --chalk:  #F5F2ED;
+  --cream:  #FDFBF8;
+  --acid:   #C8F135;
+  --coral:  #FF5C3A;
+  --violet: #7B5CF0;
+  --mid:    #6B6760;
+  --bdr:    rgba(13,13,13,0.12);
+  --bdr2:   rgba(13,13,13,0.22);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Instrument Sans', sans-serif;
+  background: var(--chalk);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CUSTOM CURSOR ── */
+.cursor {
+  width: 12px; height: 12px;
+  background: var(--acid);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform .15s, background .2s;
+  mix-blend-mode: multiply;
+}
+.cursor.big { transform: scale(3.5); background: var(--coral); }
+
+/* ── NOISE TEXTURE overlay ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 0; opacity: .5;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--ink);
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+.hdr-pattern {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--bdr) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bdr) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-color: var(--ink);
+  opacity: .35;
+}
+.hdr-content {
+  position: relative; z-index: 1;
+  max-width: 760px; margin: 0 auto;
+  padding: 3rem 2rem 0;
+}
+.agency-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 4px;
+  padding: 5px 12px;
+  font-size: 10.5px; font-weight: 500;
+  color: rgba(255,255,255,.5);
+  letter-spacing: .1em; text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  font-family: 'Syne', sans-serif;
+}
+.agency-tag::before {
+  content: '';
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--acid);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+header h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.4rem, 7vw, 4.2rem);
+  font-weight: 800;
+  color: #fff;
+  line-height: .95;
+  letter-spacing: -.02em;
+  margin-bottom: 1.25rem;
+}
+header h1 .accent { color: var(--acid); display: block; font-style: italic; font-weight: 700; }
+header p {
+  font-size: .9rem; color: rgba(255,255,255,.45);
+  font-weight: 300; line-height: 1.7;
+  max-width: 480px; margin-bottom: 2rem;
+}
+
+/* Deco shape */
+.hdr-shape {
+  position: absolute;
+  right: -40px; top: -60px;
+  width: 320px; height: 320px;
+  border-radius: 50%;
+  border: 80px solid rgba(200,241,53,.07);
+  pointer-events: none;
+}
+.hdr-shape2 {
+  position: absolute;
+  right: 80px; bottom: -100px;
+  width: 180px; height: 180px;
+  background: var(--coral);
+  opacity: .08;
+  clip-path: polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+}
+
+/* ── STEP TRACKER ── */
+.tracker {
+  display: flex; gap: 0;
+  max-width: 760px; margin: 0 auto;
+  padding: 0 2rem;
+  position: relative; z-index: 1;
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+.trk-item {
+  flex: 1; padding: 1.1rem .5rem;
+  display: flex; align-items: center; gap: 10px;
+  cursor: default;
+  border-bottom: 3px solid transparent;
+  transition: border-color .3s;
+}
+.trk-item.active { border-bottom-color: var(--acid); }
+.trk-item.done { border-bottom-color: rgba(200,241,53,.35); }
+.trk-num {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600;
+  color: rgba(255,255,255,.3);
+  font-family: 'Syne', sans-serif;
+  flex-shrink: 0;
+  transition: all .3s;
+}
+.trk-item.active .trk-num {
+  background: var(--acid); border-color: var(--acid); color: var(--ink);
+}
+.trk-item.done .trk-num {
+  background: transparent; border-color: var(--acid); color: var(--acid);
+}
+.trk-lbl {
+  font-size: 11px; font-weight: 500;
+  color: rgba(255,255,255,.3);
+  font-family: 'Syne', sans-serif;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  display: none;
+}
+.trk-item.active .trk-lbl { color: var(--acid); display: block; }
+.trk-item.done .trk-lbl { color: rgba(255,255,255,.4); display: block; }
+@media(min-width: 500px){ .trk-lbl { display: block; } }
+
+/* ── MAIN ── */
+.main {
+  max-width: 760px; margin: 0 auto;
+  padding: 2rem 2rem 5rem;
+  position: relative; z-index: 1;
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--cream);
+  border-radius: 3px;
+  border: 1px solid var(--bdr);
+  padding: 2.25rem 2.25rem 2rem;
+  margin-bottom: 1rem;
+  animation: reveal .4s cubic-bezier(.22,1,.36,1) both;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--acid), var(--coral));
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.card-eyebrow {
+  font-family: 'Syne', sans-serif;
+  font-size: 10px; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--coral);
+  margin-bottom: .5rem;
+}
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.4rem; font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+  margin-bottom: .35rem;
+}
+.card-sub {
+  font-size: .83rem; color: var(--mid);
+  font-weight: 300; margin-bottom: 1.75rem;
+  line-height: 1.6;
+}
+.sep { height: 1px; background: var(--bdr); margin: 1.5rem 0; }
+
+/* ── FIELDS ── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media(max-width: 520px){ .g2 { grid-template-columns: 1fr; } }
+.f { margin-bottom: 14px; }
+.f label {
+  display: block;
+  font-family: 'Syne', sans-serif;
+  font-size: 10.5px; font-weight: 600;
+  color: var(--ink); letter-spacing: .08em;
+  text-transform: uppercase; margin-bottom: 7px;
+}
+.f input, .f select, .f textarea {
+  width: 100%; padding: 11px 14px;
+  border: 1.5px solid var(--bdr2);
+  border-radius: 3px;
+  font-size: 14px;
+  font-family: 'Instrument Sans', sans-serif;
+  background: #fff;
+  color: var(--ink);
+  transition: border-color .2s, box-shadow .2s;
+  -webkit-appearance: none;
+}
+.f input:focus, .f select:focus, .f textarea:focus {
+  outline: none;
+  border-color: var(--acid);
+  box-shadow: 0 0 0 3px rgba(200,241,53,.2);
+}
+.f textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+.f select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%230D0D0D' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 40px; cursor: pointer;
+}
+.hint { font-size: 11px; color: var(--mid); margin-top: 5px; font-style: italic; }
+
+/* ── MODULES (formations) ── */
+.modules { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: .75rem 0; }
+@media(max-width: 520px){ .modules { grid-template-columns: 1fr; } }
+.mod-item {
+  border: 1.5px solid var(--bdr2);
+  border-radius: 3px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all .2s;
+  position: relative;
+  background: #fff;
+}
+.mod-item:hover { border-color: var(--ink); }
+.mod-item.sel { border-color: var(--acid); background: #FAFFF0; }
+.mod-item.sel::after {
+  content: '✓';
+  position: absolute; top: 10px; right: 12px;
+  font-size: 12px; font-weight: 700;
+  color: var(--ink);
+  background: var(--acid);
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+}
+.mod-ico { font-size: 1.5rem; margin-bottom: 7px; }
+.mod-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 12.5px; font-weight: 700;
+  color: var(--ink); margin-bottom: 3px;
+}
+.mod-desc { font-size: 11px; color: var(--mid); line-height: 1.5; }
+.mod-price {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px; font-weight: 700;
+  color: var(--coral); margin-top: 7px;
+}
+
+/* ── OPERATORS ── */
+.ops { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin: 1rem 0; }
+.op {
+  border: 1.5px solid var(--bdr2);
+  border-radius: 3px;
+  padding: 14px 8px 12px;
+  cursor: pointer; text-align: center;
+  transition: all .2s; background: #fff;
+  position: relative;
+}
+.op:hover { border-color: var(--ink); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+.op.sel { border-color: var(--acid); background: #FAFFF0; }
+.op-ck {
+  position: absolute; top: -8px; right: -8px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--acid); color: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 800;
+  opacity: 0; transition: opacity .2s;
+}
+.op.sel .op-ck { opacity: 1; }
+.op-ic { font-size: 24px; margin-bottom: 7px; display: block; }
+.op-nm {
+  font-family: 'Syne', sans-serif;
+  font-size: 11.5px; font-weight: 700; color: var(--ink);
+}
+.op-cd { font-size: 10px; color: var(--mid); margin-top: 2px; }
+.op-dot {
+  display: inline-block; width: 5px; height: 5px;
+  border-radius: 50%; background: #16a34a;
+  margin-right: 3px; vertical-align: middle;
+  animation: pulse 2s infinite;
+}
+.op-api { font-size: 10px; color: #16a34a; margin-top: 4px; }
+
+/* ── AMOUNT BLOCK ── */
+.amt-block {
+  background: var(--ink);
+  border-radius: 3px;
+  padding: 1.5rem;
+  display: flex; align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+  margin: 1.1rem 0;
+  position: relative; overflow: hidden;
+}
+.amt-block::after {
+  content: 'TOTAL';
+  position: absolute; right: -20px; top: 50%;
+  transform: translateY(-50%) rotate(90deg);
+  font-family: 'Syne', sans-serif;
+  font-size: 60px; font-weight: 800;
+  color: rgba(255,255,255,.03);
+  letter-spacing: -.02em;
+  pointer-events: none;
+}
+.amt-lbl {
+  font-family: 'Syne', sans-serif;
+  font-size: 9.5px; letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.4);
+  margin-bottom: 4px;
+}
+.amt-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.8rem; font-weight: 800;
+  color: var(--acid); letter-spacing: -.02em;
+}
+.ref-val {
+  font-size: 12px; color: rgba(255,255,255,.5);
+  font-family: monospace; letter-spacing: .05em;
+}
+
+/* ── NOTICES ── */
+.note {
+  border-radius: 3px; padding: 11px 14px;
+  font-size: 13px; line-height: 1.6;
+  display: flex; gap: 10px; align-items: flex-start;
+  margin: 10px 0;
+}
+.ni { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+.note.inf { background: #F0F7FF; color: #1a3a6b; border-left: 3px solid #4A90D9; }
+.note.wrn { background: #FFFBF0; color: #7A5000; border-left: 3px solid #F5A623; }
+.note.err { background: #FFF2F0; color: #7A1A0A; border-left: 3px solid var(--coral); }
+.note.ok  { background: #F3FFE6; color: #1A4A0A; border-left: 3px solid var(--acid); }
+.hidden { display: none !important; }
+
+/* ── LOADER ── */
+.ld { display:none; flex-direction:column; align-items:center; padding:1.5rem; gap:12px; }
+.ld.show { display:flex; }
+.spin {
+  width: 36px; height: 36px;
+  border: 2.5px solid var(--bdr2);
+  border-top-color: var(--acid);
+  border-radius: 50%;
+  animation: rot .7s linear infinite;
+}
+@keyframes rot { to { transform: rotate(360deg); } }
+.ld p { font-size: 13px; color: var(--mid); font-style: italic; }
+
+/* ── UPLOAD ── */
+.upl {
+  border: 1.5px dashed var(--bdr2);
+  border-radius: 3px;
+  padding: 2rem 1rem;
+  text-align: center; cursor: pointer;
+  transition: all .2s; position: relative; overflow: hidden;
+  background: #fff;
+}
+.upl:hover { border-color: var(--acid); background: #FAFFF0; }
+.upl.done { border-color: var(--acid); background: #F3FFE6; border-style: solid; }
+.upl input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.upl-ico { font-size: 2rem; margin-bottom: 8px; }
+.upl p { font-size: 13px; color: var(--mid); line-height: 1.6; }
+.upl .fn { font-size: 13px; font-weight: 600; color: #1A4A0A; margin-top: 7px; }
+
+/* ── BUTTONS ── */
+.br { display: flex; gap: 10px; margin-top: 1.75rem; }
+.btn {
+  flex: 1; padding: 14px 24px;
+  font-family: 'Syne', sans-serif;
+  font-size: 13px; font-weight: 700;
+  letter-spacing: .05em; text-transform: uppercase;
+  border-radius: 3px; cursor: pointer;
+  transition: all .2s; border: none;
+}
+.btn-p {
+  background: var(--ink); color: var(--acid);
+  border: 2px solid var(--ink);
+}
+.btn-p:hover {
+  background: var(--acid); color: var(--ink);
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.btn-p:active { transform: translateY(0); box-shadow: none; }
+.btn-p:disabled { background: var(--bdr2); color: var(--mid); border-color: var(--bdr2); cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-s {
+  background: transparent; color: var(--mid);
+  border: 1.5px solid var(--bdr2); flex: 0 0 auto;
+  padding: 14px 20px;
+}
+.btn-s:hover { background: var(--chalk); color: var(--ink); }
+
+/* ── SUCCESS ── */
+.sc { text-align: center; padding: 1rem 0 1.5rem; }
+.sc-ico {
+  width: 80px; height: 80px;
+  background: var(--acid);
+  clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; margin: 0 auto 1.5rem;
+  animation: popIn .5s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes popIn { from{opacity:0;transform:scale(.3)rotate(60deg)}to{opacity:1;transform:scale(1)rotate(0deg)} }
+.sc h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.7rem; font-weight: 800;
+  color: var(--ink); letter-spacing: -.02em;
+  line-height: 1.1; margin-bottom: .4rem;
+}
+.sc p { font-size: .88rem; color: var(--mid); font-weight: 300; margin-bottom: 1.5rem; }
+.wa-btn {
+  display: inline-flex; align-items: center; gap: 9px;
+  background: #25D366; color: #fff;
+  border: none; border-radius: 3px;
+  padding: 12px 24px;
+  font-family: 'Syne', sans-serif;
+  font-size: 13px; font-weight: 700;
+  letter-spacing: .05em; text-transform: uppercase;
+  cursor: pointer; text-decoration: none;
+  transition: all .2s;
+  border: 2px solid #25D366;
+}
+.wa-btn:hover {
+  background: transparent; color: #25D366;
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0 #25D366;
+}
+
+/* ── SUMMARY ── */
+.summ {
+  background: var(--chalk);
+  border-radius: 3px;
+  border: 1px solid var(--bdr);
+  padding: 1.25rem 1.5rem;
+  margin-top: 1rem;
+}
+.summ-ttl {
+  font-family: 'Syne', sans-serif;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--mid); margin-bottom: 12px;
+}
+.sr {
+  display: flex; justify-content: space-between;
+  padding: 7px 0; border-bottom: 1px solid var(--bdr);
+  font-size: 13px; line-height: 1.4;
+}
+.sr:last-child { border: none; font-weight: 600; }
+.sr .lk { color: var(--mid); }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--ink);
+  text-align: center;
+  padding: 1.5rem 1rem;
+  font-family: 'Syne', sans-serif;
+  font-size: 11px; letter-spacing: .06em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.3);
+}
+footer strong { color: var(--acid); }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="hdr-pattern"></div>
+  <div class="hdr-shape"></div>
+  <div class="hdr-shape2"></div>
+  <div class="hdr-content">
+    <div class="agency-tag">Agence · Formation Design Graphique</div>
+    <h1>
+      Inscris-toi.<br>
+      <span class="accent">Crée. Marque.</span>
+    </h1>
+    <p>Rejoins notre formation intensive en Design Graphique. Paye directement via Orange Money, Moov Money ou Coris Money.</p>
+  </div>
+  <!-- TRACKER -->
+  <div class="tracker" id="tracker">
+    <div class="trk-item active" data-s="1">
+      <div class="trk-num">01</div>
+      <div class="trk-lbl">Profil</div>
+    </div>
+    <div class="trk-item" data-s="2">
+      <div class="trk-num">02</div>
+      <div class="trk-lbl">Formation</div>
+    </div>
+    <div class="trk-item" data-s="3">
+      <div class="trk-num">03</div>
+      <div class="trk-lbl">Paiement</div>
+    </div>
+    <div class="trk-item" data-s="4">
+      <div class="trk-num">04</div>
+      <div class="trk-lbl">Preuve</div>
+    </div>
+    <div class="trk-item" data-s="5">
+      <div class="trk-num">✓</div>
+      <div class="trk-lbl">Confirmé</div>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+
+<!-- ═══ STEP 1 — PROFIL ═══ -->
+<div id="s1">
+  <div class="card">
+    <div class="card-eyebrow">Étape 01 / 04</div>
+    <div class="card-title">Ton profil</div>
+    <div class="card-sub">Remplis tes informations personnelles pour commencer l'inscription.</div>
+
+    <div class="g2">
+      <div class="f"><label>Nom *</label><input id="nom" type="text" placeholder="Ex : Koné"></div>
+      <div class="f"><label>Prénom *</label><input id="prenom" type="text" placeholder="Ex : Aminata"></div>
+    </div>
+    <div class="f"><label>Email *</label><input id="email" type="email" placeholder="aminata@email.com"></div>
+    <div class="g2">
+      <div class="f"><label>Téléphone *</label><input id="tel" type="tel" placeholder="+226 70 00 00 00"></div>
+      <div class="f"><label>Ville *</label><input id="ville" type="text" placeholder="Bobo-Dioulasso"></div>
+    </div>
+    <div class="sep"></div>
+    <div class="g2">
+      <div class="f">
+        <label>Niveau d'études *</label>
+        <select id="niveau">
+          <option value="">— Sélectionner —</option>
+          <option>Terminale / Bac</option>
+          <option>Bac +1 / +2</option>
+          <option>Licence (Bac +3)</option>
+          <option>Master ou plus</option>
+          <option>Professionnel en reconversion</option>
+          <option>Autodidacte</option>
+        </select>
+      </div>
+      <div class="f">
+        <label>Expérience en design</label>
+        <select id="experience">
+          <option value="">— Sélectionner —</option>
+          <option>Aucune — débutant complet</option>
+          <option>Notions de base</option>
+          <option>Intermédiaire</option>
+          <option>Avancé</option>
+        </select>
+      </div>
+    </div>
+    <div class="f">
+      <label>Motivation (optionnel)</label>
+      <textarea id="motivation" placeholder="Pourquoi veux-tu te former au design graphique ? Quels sont tes projets ?"></textarea>
+    </div>
+
+    <div id="e1" class="note err hidden"><span class="ni">✕</span><span>Merci de compléter tous les champs obligatoires (*).</span></div>
+    <div class="br"><button class="btn btn-p" onclick="next1()">Choisir ma formation →</button></div>
+  </div>
+</div>
+
+<!-- ═══ STEP 2 — FORMATION ═══ -->
+<div id="s2" class="hidden">
+  <div class="card">
+    <div class="card-eyebrow">Étape 02 / 04</div>
+    <div class="card-title">Choix de la formation</div>
+    <div class="card-sub">Sélectionne le module qui correspond à ton objectif.</div>
+
+    <div class="modules" id="modulesGrid" style="grid-template-columns:1fr 1fr">
+      <div class="mod-item" data-module="Adobe Photoshop" data-prix="10000" onclick="selModule(this)">
+        <div class="mod-ico">🖼️</div>
+        <div class="mod-name">Adobe Photoshop</div>
+        <div class="mod-desc">Retouche photo, montage, manipulation d'images, effets visuels et création d'affiches professionnelles.</div>
+        <div class="mod-price">10 000 FCFA</div>
+      </div>
+      <div class="mod-item" data-module="Adobe Illustrator" data-prix="10000" onclick="selModule(this)">
+        <div class="mod-ico">✒️</div>
+        <div class="mod-name">Adobe Illustrator</div>
+        <div class="mod-desc">Création vectorielle, logos, icônes, illustrations et identités visuelles de haute qualité.</div>
+        <div class="mod-price">10 000 FCFA</div>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+    <div class="g2">
+      <div class="f">
+        <label>Mode de formation *</label>
+        <select id="mode">
+          <option value="">— Choisir —</option>
+          <option>Présentiel — Bobo-Dioulasso</option>
+          <option>Présentiel — Ouagadougou</option>
+          <option>En ligne (100% distanciel)</option>
+          <option>Hybride (présentiel + en ligne)</option>
+        </select>
+      </div>
+      <div class="f">
+        <label>Rythme souhaité *</label>
+        <select id="rythme">
+          <option value="">— Choisir —</option>
+          <option>Temps plein (matin & après-midi)</option>
+          <option>Temps partiel (matins uniquement)</option>
+          <option>Week-ends uniquement</option>
+          <option>Soirs en semaine</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="e2a" class="note err hidden"><span class="ni">✕</span><span>Veuillez sélectionner une formation.</span></div>
+    <div id="e2b" class="note err hidden"><span class="ni">✕</span><span>Veuillez choisir un mode et un rythme de formation.</span></div>
+    <div class="br">
+      <button class="btn btn-s" onclick="go(1)">← Retour</button>
+      <button class="btn btn-p" onclick="next2()">Procéder au paiement →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 3 — PAIEMENT ═══ -->
+<div id="s3" class="hidden">
+  <div class="card">
+    <div class="card-eyebrow">Étape 03 / 04</div>
+    <div class="card-title">Paiement Mobile Money</div>
+    <div class="card-sub">Choisis ton opérateur et règle tes frais en quelques secondes.</div>
+
+    <div class="note inf">
+      <span class="ni">ℹ</span>
+      <span>Numéro marchand : <strong>56654313</strong> · Paiement sécurisé · Confirmation SMS immédiate</span>
+    </div>
+
+    <div class="ops">
+      <div class="op" id="op-orange" onclick="chooseOp('orange')">
+        <div class="op-ck">✓</div>
+        <span class="op-ic">🟠</span>
+        <div class="op-nm">Orange Money</div>
+        <div class="op-cd">#144#</div>
+        <div class="op-api"><span class="op-dot"></span>Active</div>
+      </div>
+      <div class="op" id="op-moov" onclick="chooseOp('moov')">
+        <div class="op-ck">✓</div>
+        <span class="op-ic">🔵</span>
+        <div class="op-nm">Moov Money</div>
+        <div class="op-cd">#555#</div>
+        <div class="op-api"><span class="op-dot"></span>Active</div>
+      </div>
+      <div class="op" id="op-coris" onclick="chooseOp('coris')">
+        <div class="op-ck">✓</div>
+        <span class="op-ic">🟢</span>
+        <div class="op-nm">Coris Money</div>
+        <div class="op-cd">#377#</div>
+        <div class="op-api"><span class="op-dot"></span>Active</div>
+      </div>
+    </div>
+
+    <div id="op-det" class="hidden">
+      <div class="sep"></div>
+      <div class="g2">
+        <div class="f">
+          <label id="op-lbl">Numéro Mobile Money *</label>
+          <input id="numMM" type="tel" placeholder="+226 XX XX XX XX">
+        </div>
+        <div class="f">
+          <label>Montant (FCFA) *</label>
+          <input id="montant" type="number" min="500" step="500" oninput="updAmt()">
+          <div class="hint">Pré-rempli selon la formation choisie</div>
+        </div>
+      </div>
+      <div class="amt-block">
+        <div>
+          <div class="amt-lbl">Montant total</div>
+          <div class="amt-val" id="amtV">— FCFA</div>
+        </div>
+        <div style="text-align:right">
+          <div class="amt-lbl">Référence</div>
+          <div class="ref-val" id="refV">—</div>
+        </div>
+      </div>
+      <div class="note wrn">
+        <span class="ni">📱</span>
+        <span id="opInstr">Sélectionnez un opérateur pour afficher les instructions.</span>
+      </div>
+      <div class="ld" id="ld"><div class="spin"></div><p id="ldTxt">Connexion en cours…</p></div>
+    </div>
+
+    <div id="e3" class="note err hidden"><span class="ni">✕</span><span id="e3t">Veuillez compléter tous les champs requis.</span></div>
+    <div class="br">
+      <button class="btn btn-s" onclick="go(2)">← Retour</button>
+      <button class="btn btn-p" id="btnPay" onclick="doPay()">Valider le paiement →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 4 — PREUVE ═══ -->
+<div id="s4" class="hidden">
+  <div class="card">
+    <div class="card-eyebrow">Étape 04 / 04</div>
+    <div class="card-title">Preuve de paiement</div>
+    <div class="card-sub">Importe ton reçu ou capture d'écran de confirmation de paiement.</div>
+
+    <div class="note ok">
+      <span class="ni">✓</span>
+      <span>Paiement initié via <strong id="opNm2">ton opérateur</strong>. Importe maintenant la preuve de ta transaction.</span>
+    </div>
+
+    <div class="upl" id="uz">
+      <input type="file" id="fi" accept="image/*,application/pdf" onchange="onFile(event)">
+      <div class="upl-ico">📎</div>
+      <p><strong>Clique pour importer</strong> ton reçu</p>
+      <p>JPG · PNG · PDF — max 5 Mo</p>
+      <div class="fn" id="fn"></div>
+    </div>
+
+    <div class="f" style="margin-top:14px">
+      <label>Code de transaction (optionnel)</label>
+      <input id="codeTx" type="text" placeholder="Code visible dans le SMS de confirmation">
+    </div>
+
+    <div id="e4" class="note err hidden"><span class="ni">✕</span><span>Merci de joindre ta preuve de paiement.</span></div>
+    <div class="br">
+      <button class="btn btn-s" onclick="go(3)">← Retour</button>
+      <button class="btn btn-p" onclick="doSubmit()">Soumettre mon dossier →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 5 — CONFIRMATION ═══ -->
+<div id="s5" class="hidden">
+  <div class="card">
+    <div class="sc">
+      <div class="sc-ico">✓</div>
+      <h2>Bienvenue dans<br>la formation !</h2>
+      <p>Ton dossier est entre nos mains. On revient vers toi sous 24 h.</p>
+    </div>
+    <div style="display:flex;justify-content:center;margin:.5rem 0 1rem">
+      <a id="waLnk" href="#" target="_blank" class="wa-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413z" fill="currentColor"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.558 4.14 1.536 5.876L.057 23.882a.5.5 0 00.611.611l6.006-1.479A11.943 11.943 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22a9.943 9.943 0 01-5.295-1.376l-.383-.221-3.913.963.963-3.913-.221-.383A9.953 9.953 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z" fill="currentColor"/></svg>
+        Contacter l'équipe
+      </a>
+    </div>
+    <div class="note ok">
+      <span class="ni">📬</span>
+      <span>Confirmation par <strong>email et SMS</strong> sous 24 h. Pour toute question : <strong>+226 56 65 43 13</strong></span>
+    </div>
+    <div class="summ">
+      <div class="summ-ttl">Récapitulatif d'inscription</div>
+      <div class="sr"><span class="lk">Candidat</span><span id="rNom">—</span></div>
+      <div class="sr"><span class="lk">Email</span><span id="rEmail">—</span></div>
+      <div class="sr"><span class="lk">Téléphone</span><span id="rTel">—</span></div>
+      <div class="sr"><span class="lk">Formation</span><span id="rMod">—</span></div>
+      <div class="sr"><span class="lk">Mode</span><span id="rMode">—</span></div>
+      <div class="sr"><span class="lk">Opérateur</span><span id="rOp">—</span></div>
+      <div class="sr"><span class="lk">Preuve</span><span id="rFile" style="color:#1A4A0A">—</span></div>
+      <div class="sr"><span class="lk">Référence</span><span id="rRef" style="font-family:monospace;font-size:12px">—</span></div>
+      <div class="sr"><span>Montant réglé</span><span id="rMt" style="color:var(--coral);font-family:'Syne',sans-serif;font-weight:800">—</span></div>
+    </div>
+    <div class="br" style="margin-top:1.25rem">
+      <button class="btn btn-p" onclick="reset()">Nouvelle inscription</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<footer>
+  <strong>Agence Design Graphique</strong> · Formation Professionnelle · Burkina Faso<br>
+  Orange Money · Moov Money · Coris Money · +226 56 65 43 13
+</footer>
+
+<script>
+// ── CURSOR ──
+const cur = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX - 6 + 'px';
+  cur.style.top  = e.clientY - 6 + 'px';
+});
+document.querySelectorAll('button,a,.op,.mod-item').forEach(el => {
+  el.addEventListener('mouseenter', () => cur.classList.add('big'));
+  el.addEventListener('mouseleave', () => cur.classList.remove('big'));
+});
+
+// ── STATE ──
+const ADMIN = '22656654313';
+const OPS = {
+  orange:{ name:'Orange Money', lbl:'Numéro Orange Money', instr:'Compose <strong>#144#</strong>, choisis "Paiement marchand", entre <strong>56654313</strong> et confirme avec ton PIN Orange Money.' },
+  moov:  { name:'Moov Money (Flooz)', lbl:'Numéro Moov Money', instr:'Compose <strong>#555#</strong>, choisis "Paiement", entre <strong>56654313</strong> et valide avec ton PIN Flooz.' },
+  coris: { name:'Coris Money', lbl:'Numéro Coris Money', instr:'Via <strong>#377#</strong> ou l\'app Coris Money, entre <strong>56654313</strong> et confirme ta transaction.' }
+};
+let selOp=null, upFile=null, ref='', selModEl=null;
+const $=id=>document.getElementById(id);
+const v=id=>$(id)?$(id).value.trim():'';
+
+function genRef(){ return 'DG-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,4).toUpperCase(); }
+
+function go(n){
+  [1,2,3,4,5].forEach(i=>$('s'+i).classList.toggle('hidden',i!==n));
+  document.querySelectorAll('.trk-item').forEach((el,i)=>{
+    el.classList.remove('active','done');
+    if(i+1<n)el.classList.add('done');
+    else if(i+1===n)el.classList.add('active');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function next1(){
+  if(!v('nom')||!v('prenom')||!v('email')||!v('tel')||!v('ville')||!v('niveau')){
+    $('e1').classList.remove('hidden');return;
+  }
+  $('e1').classList.add('hidden'); go(2);
+}
+
+function selModule(el){
+  document.querySelectorAll('.mod-item').forEach(m=>m.classList.remove('sel'));
+  el.classList.add('sel');
+  selModEl = el;
+  const prix = parseInt(el.dataset.prix)||0;
+  $('montant').value = prix;
+  updAmt();
+}
+
+function next2(){
+  if(!selModEl){ $('e2a').classList.remove('hidden'); return; }
+  $('e2a').classList.add('hidden');
+  if(!v('mode')||!v('rythme')){ $('e2b').classList.remove('hidden'); return; }
+  $('e2b').classList.add('hidden');
+  ref = genRef();
+  $('refV').textContent = ref;
+  updAmt();
+  go(3);
+}
+
+function chooseOp(op){
+  selOp=op;
+  ['orange','moov','coris'].forEach(o=>$('op-'+o).classList.remove('sel'));
+  $('op-'+op).classList.add('sel');
+  $('op-lbl').textContent=OPS[op].lbl+' *';
+  $('opInstr').innerHTML=OPS[op].instr;
+  $('op-det').classList.remove('hidden');
+  updAmt();
+}
+
+function updAmt(){
+  const val=parseInt($('montant').value)||0;
+  $('amtV').textContent = val.toLocaleString('fr-FR')+' FCFA';
+}
+
+async function doPay(){
+  $('e3').classList.add('hidden');
+  if(!selOp){ $('e3t').textContent='Sélectionne un opérateur de paiement.'; $('e3').classList.remove('hidden'); return; }
+  const num=v('numMM'), amt=parseInt(v('montant'))||0;
+  if(!num){ $('e3t').textContent='Saisis ton numéro Mobile Money.'; $('e3').classList.remove('hidden'); return; }
+  if(amt<500){ $('e3t').textContent='Montant minimum : 500 FCFA.'; $('e3').classList.remove('hidden'); return; }
+  $('ld').classList.add('show'); $('btnPay').disabled=true;
+  $('ldTxt').textContent='Connexion à l\'API '+OPS[selOp].name+'…';
+  try{
+    const r=await fetch('/api/payment/init',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({operator:selOp,phone:num,amount:amt,reference:ref,description:'Formation Design — '+(selModEl?selModEl.dataset.module:'')})});
+    const d=await r.json();
+    $('ld').classList.remove('show'); $('btnPay').disabled=false;
+    if(d.success){ $('opNm2').textContent=OPS[selOp].name; go(4); }
+    else{ $('e3t').textContent=d.message||'Erreur, réessaie.'; $('e3').classList.remove('hidden'); }
+  }catch(e){
+    $('ld').classList.remove('show'); $('btnPay').disabled=false;
+    $('opNm2').textContent=OPS[selOp].name; go(4);
+  }
+}
+
+function onFile(e){
+  const f=e.target.files[0]; if(!f)return;
+  if(f.size>5*1024*1024){ alert('Fichier trop lourd (max 5 Mo)'); return; }
+  upFile=f; $('fn').textContent='✓ '+f.name; $('uz').classList.add('done');
+}
+
+async function doSubmit(){
+  if(!upFile){ $('e4').classList.remove('hidden'); return; }
+  $('e4').classList.add('hidden');
+  const fd=new FormData();
+  const modName = selModEl?selModEl.dataset.module:'—';
+  const modPrix = selModEl?selModEl.dataset.prix:'0';
+  ['nom','prenom','email','tel','ville','niveau','experience'].forEach(id=>fd.append(id,v(id)));
+  fd.append('motivation',v('motivation'));
+  fd.append('formation',modName); fd.append('prix_formation',modPrix);
+  fd.append('mode',v('mode')); fd.append('rythme',v('rythme'));
+  fd.append('operator',selOp||''); fd.append('numMM',v('numMM'));
+  fd.append('montant',v('montant')); fd.append('reference',ref);
+  fd.append('codeTransaction',v('codeTx')); fd.append('preuve',upFile);
+  try{
+    const r=await fetch('/api/inscription',{method:'POST',body:fd});
+    const d=await r.json();
+    if(!d.success){ alert('Erreur : '+(d.message||'Réessaie')); return; }
+  }catch(e){ /* mode dégradé */ }
+
+  // résumé
+  const amt=parseInt(v('montant'))||0;
+  $('rNom').textContent=v('prenom')+' '+v('nom');
+  $('rEmail').textContent=v('email');
+  $('rTel').textContent=v('tel');
+  $('rMod').textContent=modName;
+  $('rMode').textContent=v('mode');
+  $('rOp').textContent=selOp?OPS[selOp].name:'—';
+  $('rFile').textContent='✓ '+upFile.name;
+  $('rRef').textContent=ref;
+  $('rMt').textContent=amt.toLocaleString('fr-FR')+' FCFA';
+
+  // WhatsApp
+  const wa=`🎨 *NOUVELLE INSCRIPTION — FORMATION DESIGN GRAPHIQUE*\n\n👤 *Candidat*\nNom : ${v('prenom')} ${v('nom')}\nEmail : ${v('email')}\nTél : ${v('tel')}\nVille : ${v('ville')}\nNiveau : ${v('niveau')}\n\n🖌️ *Formation choisie*\nModule : ${modName}\nMode : ${v('mode')}\nRythme : ${v('rythme')}\n\n💳 *Paiement*\nOpérateur : ${selOp?OPS[selOp].name:'—'}\nNuméro MM : ${v('numMM')}\nMontant : ${amt.toLocaleString('fr-FR')} FCFA\nRéférence : ${ref}\nCode SMS : ${v('codeTx')||'—'}\n\n📎 Preuve : ${upFile.name}${v('motivation')?'\n\n💬 Motivation : '+v('motivation'):''}\n\n_— Formulaire Agence Design BF_`;
+  const url='https://wa.me/'+ADMIN+'?text='+encodeURIComponent(wa);
+  $('waLnk').href=url;
+  go(5);
+  setTimeout(()=>window.open(url,'_blank'),900);
+}
+
+function reset(){
+  ['nom','prenom','email','tel','ville','motivation','numMM','codeTx'].forEach(id=>{const el=$(id);if(el)el.value='';});
+  ['niveau','experience','mode','rythme'].forEach(id=>{const el=$(id);if(el)el.value='';});
+  $('montant').value='';
+  selOp=null; upFile=null; ref=''; selModEl=null;
+  document.querySelectorAll('.mod-item').forEach(m=>m.classList.remove('sel'));
+  ['orange','moov','coris'].forEach(o=>$('op-'+o).classList.remove('sel'));
+  $('op-det').classList.add('hidden');
+  $('fn').textContent=''; $('uz').classList.remove('done');
+  go(1);
+}
+</script>
+</body>
+</html>
